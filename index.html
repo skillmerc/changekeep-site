@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Changekeep: get an alert when part of a web page changes</title>
+<meta name="description" content="Changekeep is a Firefox add-on by SKILLMERC. Click the part of a page you care about, such as a price, a stock label or a list, and get an alert when it changes. Free with 10 watches. Pro from USD 3.99 a month.">
+<link rel="canonical" href="https://skillmerc.com/changekeep/">
+<link rel="icon" href="https://skillmerc.com/assets/store/changekeep.svg" type="image/svg+xml">
+<meta property="og:title" content="Changekeep: get an alert when part of a web page changes">
+<meta property="og:description" content="Click the part of a page you care about and get an alert when it changes. A price, a stock label, a list. Free on Firefox Add-ons.">
+<meta property="og:url" content="https://changekeep.skillmerc.com/">
+<meta property="og:image" content="https://skillmerc.com/assets/og.jpg">
+<style>
+/* SKILLMERC product kit v1 (brand/kit/tokens.css), dark roles, product accent teal. Geist from skillmerc.com (served with CORS). */
+@font-face{font-family:"SK Geist";src:url("https://skillmerc.com/assets/fonts/geist.woff2") format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:"SK Geist Mono";src:url("https://skillmerc.com/assets/fonts/geist-mono.woff2") format("woff2");font-weight:100 900;font-display:swap}
+:root{color-scheme:dark;
+  --bg:#050506;--surface:#121215;--raised:#1b1b1f;--text:#f5f5f6;--muted:#a8a8b2;--faint:#8e8e98;--line:#2a2a30;--line-strong:#6b6b75;
+  --accent:#4fc4b5;--accent-hover:#74d3c7;--accent-soft:#0c2623;--on-accent:#050506;--success:#4ccf7d;--success-soft:#0f2417;--danger:#ff7b70;--danger-soft:#2e1211;--mark:#ff5a36;
+  --font:"SK Geist",Geist,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;--mono:"SK Geist Mono","Geist Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --r:8px;--r-lg:12px;--ease:cubic-bezier(0.2,0.7,0.2,1)}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.55 var(--font)}
+a{color:var(--accent)}
+a:hover{color:var(--accent-hover)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:4px}
+.wrap{max-width:1040px;margin:0 auto;padding:0 24px}
+header.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:22px 0}
+.brand{display:inline-flex;align-items:center;gap:10px;color:var(--text);text-decoration:none;font-weight:650;font-size:17px;letter-spacing:-0.01em}
+.brand img{width:28px;height:28px;border-radius:7px}
+nav.links{display:flex;flex-wrap:wrap;gap:4px 18px}
+nav.links a{color:var(--muted);text-decoration:none;font-size:14px;white-space:nowrap}
+nav.links a:hover{color:var(--text)}
+.hero{display:grid;grid-template-columns:1.05fr 0.95fr;gap:48px;align-items:center;padding:40px 0 56px;border-bottom:1px solid var(--line)}
+.eyebrow{display:inline-block;font:500 12px/1 var(--mono);letter-spacing:0.08em;text-transform:uppercase;color:var(--accent);margin:0 0 16px}
+h1{font-size:clamp(36px,5.4vw,58px);line-height:1.04;letter-spacing:-0.03em;margin:0 0 18px;font-weight:650}
+h1 em{font-style:normal;color:var(--accent)}
+.lead{font-size:18px;color:var(--muted);margin:0 0 26px;max-width:34em}
+.ctas{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 14px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:11px 18px;border-radius:var(--r);font-weight:600;font-size:15px;text-decoration:none;border:1px solid transparent;transition:background-color 120ms var(--ease),border-color 120ms var(--ease),transform 120ms var(--ease)}
+.btn:active{transform:translateY(1px)}
+.btn-primary{background:var(--accent);color:var(--on-accent)}
+.btn-primary:hover{background:var(--accent-hover);color:var(--on-accent)}
+.btn-line{background:transparent;color:var(--text);border-color:var(--line-strong)}
+.btn-line:hover{border-color:var(--text);color:var(--text)}
+.fine{font-size:13px;color:var(--faint);margin:0}
+/* the signature: one change, the way the change view shows it */
+.alert{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);box-shadow:0 12px 32px rgba(0,0,0,0.6),0 0 0 1px rgba(255,255,255,0.04);overflow:hidden}
+.alert-head{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line);font-size:13px;color:var(--muted)}
+.alert-head b{color:var(--text);font-weight:600}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 4px var(--accent-soft);flex:none}
+.alert-body{padding:18px 16px 16px}
+.alert-site{font:13px/1.4 var(--mono);color:var(--faint);margin:0 0 14px;overflow-wrap:anywhere}
+.wn{display:grid;grid-template-columns:auto 1fr;gap:10px 14px;align-items:baseline;margin:0 0 16px}
+.wn dt{font:500 12px/1 var(--mono);letter-spacing:0.06em;text-transform:uppercase;color:var(--faint)}
+.wn dd{margin:0;font-size:22px;font-weight:600;letter-spacing:-0.01em}
+.wn del{color:var(--danger);background:var(--danger-soft);text-decoration:line-through;padding:0 4px;border-radius:4px}
+.wn ins{color:var(--success);background:var(--success-soft);text-decoration:none;padding:0 4px;border-radius:4px}
+.why{margin:0;padding:10px 12px;border-radius:var(--r);background:var(--raised);font-size:14px;color:var(--muted)}
+.why b{color:var(--text);font-weight:600}
+.alert-foot{padding:10px 16px;border-top:1px solid var(--line);font-size:12px;color:var(--faint)}
+section{padding:56px 0;border-bottom:1px solid var(--line)}
+h2{font-size:clamp(24px,3vw,30px);line-height:1.15;letter-spacing:-0.02em;margin:0 0 10px;font-weight:650}
+.sub{color:var(--muted);margin:0 0 28px;max-width:40em}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:18px}
+.card h3{margin:0 0 6px;font-size:16px;font-weight:600}
+.card p{margin:0;color:var(--muted);font-size:14px}
+.num{display:inline-block;font:500 12px/1 var(--mono);color:var(--accent);margin-bottom:10px}
+.plans{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0 0 20px}
+.plan{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:22px}
+.plan.pro{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent-soft)}
+.plan h3{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:0 0 4px;font-size:18px}
+.price{font-size:14px;color:var(--muted);font-weight:500}
+.plan .price b{color:var(--text);font-size:22px;font-weight:650;letter-spacing:-0.01em}
+.plan ul{list-style:none;padding:0;margin:14px 0 0}
+.plan li{position:relative;padding:7px 0 7px 24px;border-top:1px solid var(--line);font-size:14px;color:var(--muted)}
+.plan li:first-child{border-top:0}
+.plan li::before{content:"";position:absolute;left:2px;top:14px;width:10px;height:6px;border-left:2px solid var(--accent);border-bottom:2px solid var(--accent);transform:rotate(-45deg)}
+.plan li b{color:var(--text);font-weight:600}
+.buy{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:22px}
+.buy h3{margin:0 0 14px;font-size:16px;font-weight:600}
+.buy .ctas{margin-bottom:16px}
+.buy p{margin:0 0 8px;font-size:14px;color:var(--muted)}
+.limits{columns:2;column-gap:32px;padding:0;margin:0;list-style:none}
+.limits li{break-inside:avoid;padding:0 0 12px;color:var(--muted);font-size:14px}
+.limits li b{color:var(--text);font-weight:600}
+footer.foot{padding:32px 0 48px;font-size:13px;color:var(--faint);display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
+footer.foot a{color:var(--muted);text-decoration:none}
+footer.foot a:hover{color:var(--text);text-decoration:underline}
+.made{display:inline-flex;align-items:center;gap:8px;color:var(--muted)}
+.made i{width:8px;height:8px;border-radius:50%;background:var(--mark);display:inline-block}
+@media (max-width:860px){.hero{grid-template-columns:1fr;gap:32px;padding-top:24px}.grid4{grid-template-columns:1fr 1fr}.grid3{grid-template-columns:1fr}.plans{grid-template-columns:1fr}.limits{columns:1}}
+@media (max-width:480px){.wrap{padding:0 18px}.grid4{grid-template-columns:1fr}.ctas .btn{flex:1 1 100%}.wn dd{font-size:19px}section{padding:44px 0}}
+@media (prefers-reduced-motion:reduce){.btn{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+<a class="brand" href="https://changekeep.skillmerc.com/"><img src="https://skillmerc.com/assets/store/changekeep.svg" alt="" width="28" height="28">Changekeep</a>
+<nav class="links" aria-label="On this page"><a href="#watch">What you can watch</a><a href="#pro">Free and Pro</a><a href="#privacy">Privacy</a><a href="https://skillmerc.com/changekeep/help/">Help</a></nav>
+</header>
+
+<main>
+<div class="hero">
+<div>
+<p class="eyebrow">Firefox add-on</p>
+<h1>Know the moment <em>a page changes.</em></h1>
+<p class="lead">Click the part of a page you care about, such as a price, a stock label or a list. Changekeep checks it on your schedule and tells you when it changes, with what was there before and what is there now.</p>
+<p class="ctas"><a class="btn btn-primary" href="https://addons.mozilla.org/firefox/addon/changekeep/">Add to Firefox, free</a><a class="btn btn-line" href="#pro">See Pro</a></p>
+<p class="fine">Free with 10 watches, no time limit. Your watches stay in your browser.</p>
+</div>
+<figure class="alert" aria-label="An example alert, as the change view shows it" style="margin:0">
+<div class="alert-head"><span class="dot" aria-hidden="true"></span><b>Example</b> A watched price changed</div>
+<div class="alert-body">
+<p class="alert-site">shop.example.com/kettle &middot; Price</p>
+<dl class="wn"><dt>Was</dt><dd><del>USD 129.00</del></dd><dt>Now</dt><dd><ins>USD 99.00</ins></dd></dl>
+<p class="why">The number went below 110: was 129, now 99.</p>
+</div>
+<figcaption class="alert-foot">Example data. The changed words are marked, and one line says why it alerted.</figcaption>
+</figure>
+</div>
+
+<section id="watch">
+<h2>What you can watch</h2>
+<p class="sub">Pick the part with one click, or the whole page. Changekeep compares only that part.</p>
+<div class="grid4">
+<div class="card"><h3>A price</h3><p>Get an alert when it changes. With Pro, only when it drops below a value you set.</p></div>
+<div class="card"><h3>A stock label</h3><p>Watch "Sold out" and get an alert when it goes away.</p></div>
+<div class="card"><h3>A list</h3><p>A job board, a notice page or a news list: an alert when a new line appears.</p></div>
+<div class="card"><h3>A status line</h3><p>An appointment or ticket page that says "no dates available": an alert when the words change.</p></div>
+</div>
+</section>
+
+<section>
+<h2>Three steps, then it waits for you</h2>
+<p class="sub">The first check records the starting value and never alerts.</p>
+<div class="grid3">
+<div class="card"><span class="num">01</span><h3>Point and click</h3><p>Open the page, press the Changekeep button in the toolbar and click the part you want.</p></div>
+<div class="card"><span class="num">02</span><h3>Choose how often</h3><p>Compare the text, the number in it, or whether it is there at all. Save, and allow that one site.</p></div>
+<div class="card"><span class="num">03</span><h3>See what changed</h3><p>A browser notification and a count on the button. The change view shows Was and Now, word by word.</p></div>
+</div>
+</section>
+
+<section>
+<h2>Calm by design</h2>
+<p class="sub">An alert is only useful if it is real.</p>
+<div class="grid3">
+<div class="card"><h3>Cleaned first</h3><p>Extra spaces, invisible characters, ads and times like "5 minutes ago" do not count as changes.</p></div>
+<div class="card"><h3>Problems are not changes</h3><p>A missing part or a page that did not load shows as a problem on your watch list, never as a change.</p></div>
+<div class="card"><h3>Ignore changes like this</h3><p>Got an alert that was noise? One click tunes that watch, for example to ignore clock times.</p></div>
+</div>
+</section>
+
+<section id="pro">
+<h2>Free and Pro</h2>
+<p class="sub">Free stays free, with no time limit. Pro is for when you watch more, or need to know sooner.</p>
+<div class="plans">
+<div class="plan"><h3>Free <span class="price"><b>USD 0</b></span></h3>
+<ul>
+<li><b>10 watches</b></li>
+<li>Checked as often as <b>every 30 minutes</b></li>
+<li>An alert on any change</li>
+<li>The latest change for each watch</li>
+<li>Export and import your watch list</li>
+</ul></div>
+<div class="plan pro"><h3>Pro <span class="price">from <b>USD 3.99</b> a month</span></h3>
+<ul>
+<li><b>No watch limit</b></li>
+<li>Checked as often as <b>every 5 minutes</b></li>
+<li>Alert conditions: this text appears or disappears, the number goes above or drops below a value you set, or changes by at least a percent you set. A condition alerts once, when the value crosses it.</li>
+<li>The last 50 changes for each watch</li>
+<li>An alert sound you can turn on in Settings</li>
+<li>Export a watch's changes as CSV or JSON, saved on your computer</li>
+</ul></div>
+</div>
+<div class="buy" id="get-pro">
+<h3>Get Pro: one license for one browser</h3>
+<p class="ctas"><a class="btn btn-primary" href="https://checkout.freemius.com/app/46057/plan/81094/licenses/1/?billing_cycle=monthly">Get Pro: USD 3.99 a month</a><a class="btn btn-primary" href="https://checkout.freemius.com/app/46057/plan/81094/licenses/1/?billing_cycle=annual">Get Pro: USD 24 a year</a><a class="btn btn-primary" href="https://checkout.freemius.com/app/46057/plan/81094/licenses/1/?billing_cycle=lifetime">Get Pro: USD 39 once</a></p>
+<p>14-day money-back guarantee: if Pro is not for you, write to <a href="mailto:kyle@skillmerc.com">kyle@skillmerc.com</a> within 14 days of buying and you get all of your money back, no questions asked. Monthly and yearly plans renew until you cancel, which you can do at any time in your Freemius account (customers.freemius.com) or by emailing us.</p>
+<p>Sold by SKILLMERC (Pty) Ltd through Freemius, which takes the payment and emails your license key. Open Changekeep's Pro page from the "Get Pro" link on the watch list, paste the key and click Activate. Pro needs Changekeep 1.1.0 or later. <a href="https://skillmerc.com/changekeep/help/pro-license/">How to buy, turn on and move Pro</a>.</p>
+<p>If Pro ends, nothing is deleted: watches past the Free 10 are paused, newest first, and start again when Pro is back.</p>
+</div>
+</section>
+
+<section id="privacy">
+<h2>Your watches stay in your browser</h2>
+<p class="sub">Changekeep contacts only the sites you choose to watch and, if you activate Pro, Freemius for the license check. Nothing is sent to SKILLMERC: no account, no analytics.</p>
+<ul class="limits">
+<li><b>Each check is an ordinary visit</b> from your browser to the page you watch, on the schedule you set.</li>
+<li><b>Site access is asked one site at a time</b>, after you save a watch for that site.</li>
+<li><b>Pro only:</b> activating sends Freemius your license key and a random ID made for this browser, after Firefox asks you. Unless you turn that part off in Firefox, it also sends the browser and system name and the Changekeep version. Nothing about your watches is sent.</li>
+<li><b>Full details:</b> <a href="https://skillmerc.com/privacy/changekeep/">Changekeep privacy policy</a>.</li>
+</ul>
+</section>
+
+<section>
+<h2>Honest limits</h2>
+<ul class="limits">
+<li><b>Checks run while Firefox is open.</b> After the computer sleeps, each watch that is due is checked once.</li>
+<li><b>Parts drawn by scripts</b> after the page loads cannot be watched. Changekeep says so when you pick one.</li>
+<li><b>Alerts are browser notifications.</b> No email or text message alerts, no sync between computers.</li>
+<li><b>At most one request a minute</b> to each site, however many watches you have there.</li>
+<li><b>Needs Firefox 142 or later</b>, on a computer.</li>
+<li><b>Questions?</b> Email <a href="mailto:kyle@skillmerc.com">kyle@skillmerc.com</a> with "Changekeep" in the subject.</li>
+</ul>
+</section>
+</main>
+
+<footer class="foot">
+<span class="made"><i aria-hidden="true"></i>Made by <a href="https://skillmerc.com/">SKILLMERC</a></span>
+<span><a href="https://addons.mozilla.org/firefox/addon/changekeep/">Firefox Add-ons</a> &middot; <a href="https://skillmerc.com/changekeep/">Full page</a> &middot; <a href="https://skillmerc.com/changekeep/help/">Help</a> &middot; <a href="https://skillmerc.com/privacy/changekeep/">Privacy</a> &middot; <a href="mailto:kyle@skillmerc.com">kyle@skillmerc.com</a></span>
+</footer>
+</div>
+</body>
+</html>
