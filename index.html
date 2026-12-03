@@ -4,12 +4,23 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Changekeep: get an alert when part of a web page changes</title>
-<meta name="description" content="Changekeep is a Firefox add-on by SKILLMERC. Click the part of a page you care about, such as a price, a stock label or a list, and get an alert when it changes. Free with 10 watches. Pro from USD 3.99 a month.">
+<meta name="description" content="Changekeep is a Firefox add-on: click the part of a page you care about, such as a price or a stock label, and get an alert when it changes. Free with 10 watches.">
+<link rel="canonical" href="https://changekeep.skillmerc.com/">
 <link rel="icon" href="https://skillmerc.com/assets/store/changekeep.svg" type="image/svg+xml">
+<meta name="theme-color" content="#050506">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Changekeep by SKILLMERC">
 <meta property="og:title" content="Changekeep: get an alert when part of a web page changes">
 <meta property="og:description" content="Click the part of a page you care about and get an alert when it changes. A price, a stock label, a list. Free on Firefox Add-ons.">
 <meta property="og:url" content="https://changekeep.skillmerc.com/">
-<meta property="og:image" content="https://skillmerc.com/assets/og.jpg">
+<meta property="og:image" content="https://changekeep.skillmerc.com/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Changekeep: know the moment a page changes. The Changekeep picker on a shop page, with the price outlined.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Changekeep: get an alert when part of a web page changes">
+<meta name="twitter:description" content="Click the part of a page you care about and get an alert when it changes. A price, a stock label, a list. Free on Firefox Add-ons.">
+<meta name="twitter:image" content="https://changekeep.skillmerc.com/og.png">
 <style>
 /* SKILLMERC product kit v1 (brand/kit/tokens.css), dark roles, product accent teal. Geist from skillmerc.com (served with CORS). */
 @font-face{font-family:"SK Geist";src:url("https://skillmerc.com/assets/fonts/geist.woff2") format("woff2");font-weight:100 900;font-display:swap}
@@ -45,21 +56,13 @@ h1 em{font-style:normal;color:var(--accent)}
 .btn-line{background:transparent;color:var(--text);border-color:var(--line-strong)}
 .btn-line:hover{border-color:var(--text);color:var(--text)}
 .fine{font-size:13px;color:var(--faint);margin:0}
-/* the signature: one change, the way the change view shows it */
-.alert{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);box-shadow:0 12px 32px rgba(0,0,0,0.6),0 0 0 1px rgba(255,255,255,0.04);overflow:hidden}
-.alert-head{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line);font-size:13px;color:var(--muted)}
-.alert-head b{color:var(--text);font-weight:600}
-.dot{width:8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 4px var(--accent-soft);flex:none}
-.alert-body{padding:18px 16px 16px}
-.alert-site{font:13px/1.4 var(--mono);color:var(--faint);margin:0 0 14px;overflow-wrap:anywhere}
-.wn{display:grid;grid-template-columns:auto 1fr;gap:10px 14px;align-items:baseline;margin:0 0 16px}
-.wn dt{font:500 12px/1 var(--mono);letter-spacing:0.06em;text-transform:uppercase;color:var(--faint)}
-.wn dd{margin:0;font-size:22px;font-weight:600;letter-spacing:-0.01em}
-.wn del{color:var(--danger);background:var(--danger-soft);text-decoration:line-through;padding:0 4px;border-radius:4px}
-.wn ins{color:var(--success);background:var(--success-soft);text-decoration:none;padding:0 4px;border-radius:4px}
-.why{margin:0;padding:10px 12px;border-radius:var(--r);background:var(--raised);font-size:14px;color:var(--muted)}
-.why b{color:var(--text);font-weight:600}
-.alert-foot{padding:10px 16px;border-top:1px solid var(--line);font-size:12px;color:var(--faint)}
+.who{margin:0 0 24px;padding-left:12px;border-left:2px solid var(--accent);color:var(--text);font-size:15px}
+.shot{margin:0;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);overflow:hidden;box-shadow:0 12px 32px rgba(0,0,0,0.6),0 0 0 1px rgba(255,255,255,0.04);min-width:0}
+.shot .bar{display:flex;align-items:center;gap:6px;padding:10px 12px;border-bottom:1px solid var(--line)}
+.shot .bar i{width:8px;height:8px;border-radius:50%;background:var(--line-strong);display:block}
+.shot .bar span{margin-left:8px;font:12px/1 var(--mono);color:var(--faint)}
+.shot img{display:block;width:100%;height:auto}
+.shot figcaption{padding:12px 14px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
 section{padding:56px 0;border-bottom:1px solid var(--line)}
 h2{font-size:clamp(24px,3vw,30px);line-height:1.15;letter-spacing:-0.02em;margin:0 0 10px;font-weight:650}
 .sub{color:var(--muted);margin:0 0 28px;max-width:40em}
@@ -93,7 +96,7 @@ footer.foot a:hover{color:var(--text);text-decoration:underline}
 .made{display:inline-flex;align-items:center;gap:8px;color:var(--muted)}
 .made i{width:8px;height:8px;border-radius:50%;background:var(--mark);display:inline-block}
 @media (max-width:860px){.hero{grid-template-columns:1fr;gap:32px;padding-top:24px}.grid4{grid-template-columns:1fr 1fr}.grid3{grid-template-columns:1fr}.plans{grid-template-columns:1fr}.limits{columns:1}}
-@media (max-width:480px){.wrap{padding:0 18px}.grid4{grid-template-columns:1fr}.ctas .btn{flex:1 1 100%}.wn dd{font-size:19px}section{padding:44px 0}}
+@media (max-width:480px){.wrap{padding:0 18px}.grid4{grid-template-columns:1fr}.ctas .btn{flex:1 1 100%}section{padding:44px 0}}
 @media (prefers-reduced-motion:reduce){.btn{transition:none}}
 </style>
 </head>
@@ -109,19 +112,12 @@ footer.foot a:hover{color:var(--text);text-decoration:underline}
 <div>
 <p class="eyebrow">Firefox add-on</p>
 <h1>Know the moment <em>a page changes.</em></h1>
-<p class="lead">Click the part of a page you care about, such as a price, a stock label or a list. Changekeep checks it on your schedule and tells you when it changes, with what was there before and what is there now.</p>
+<p class="lead" style="margin-bottom:14px">Click the part of a page you care about, such as a price, a stock label or a list. Changekeep checks it on your schedule and tells you when it changes, with what was there before and what is there now.</p>
+<p class="who" id="who">For people who keep checking a page for a price drop, a restock or an update.</p>
 <p class="ctas"><a class="btn btn-primary" href="https://addons.mozilla.org/firefox/addon/changekeep/">Add to Firefox, free</a><a class="btn btn-line" href="#pro">See Pro</a></p>
-<p class="fine">Free with 10 watches, no time limit. Your watches stay in your browser.</p>
+<p class="fine">Free with 10 watches, no time limit. Pro from USD 3.99 a month. Your watches stay in your browser.</p>
 </div>
-<figure class="alert" aria-label="An example alert, as the change view shows it" style="margin:0">
-<div class="alert-head"><span class="dot" aria-hidden="true"></span><b>Example</b> A watched price changed</div>
-<div class="alert-body">
-<p class="alert-site">shop.example.com/kettle &middot; Price</p>
-<dl class="wn"><dt>Was</dt><dd><del>USD 129.00</del></dd><dt>Now</dt><dd><ins>USD 99.00</ins></dd></dl>
-<p class="why">The number went below 110: was 129, now 99.</p>
-</div>
-<figcaption class="alert-foot">Example data. The changed words are marked, and one line says why it alerted.</figcaption>
-</figure>
+<figure class="shot"><div class="bar" aria-hidden="true"><i></i><i></i><i></i><span>Pick the part to watch</span></div><img src="https://skillmerc.com/assets/shots/changekeep-picker.jpg" alt="Changekeep's picker on a shop page for a Stainless Steel Kettle 1.7 L. The price, $64.99, is outlined in teal with a short label, and a dark panel at the top reads &quot;Point at the part of the page to watch, then click it.&quot; with the buttons Watch the whole page and Cancel." width="1200" height="680" decoding="async" fetchpriority="high"><figcaption>Point at the price and click it. Changekeep watches that one part of the page.</figcaption></figure>
 </div>
 
 <section id="watch">
@@ -180,7 +176,7 @@ footer.foot a:hover{color:var(--text);text-decoration:underline}
 <div class="buy" id="get-pro">
 <h3>Get Pro: one license for one browser</h3>
 <p class="ctas"><a class="btn btn-primary" href="https://checkout.freemius.com/app/46057/plan/81094/licenses/1/?billing_cycle=monthly">Get Pro: USD 3.99 a month</a><a class="btn btn-primary" href="https://checkout.freemius.com/app/46057/plan/81094/licenses/1/?billing_cycle=annual">Get Pro: USD 24 a year</a><a class="btn btn-primary" href="https://checkout.freemius.com/app/46057/plan/81094/licenses/1/?billing_cycle=lifetime">Get Pro: USD 39 once</a></p>
-<p>14-day money-back guarantee: if Pro is not for you, write to <a href="mailto:kyle@skillmerc.com">kyle@skillmerc.com</a> within 14 days of buying and you get all of your money back, no questions asked. Monthly and yearly plans renew until you cancel, which you can do at any time in your Freemius account (customers.freemius.com) or by emailing us.</p>
+<p>14-day money-back guarantee: if Pro is not for you, write to <a href="mailto:kyle@skillmerc.com">kyle@skillmerc.com</a> within 14 days of buying and you get all of your money back, no questions asked (<a href="https://skillmerc.com/support/">refund policy</a>). Monthly and yearly plans renew until you cancel, which you can do at any time in your Freemius account (customers.freemius.com) or by emailing us.</p>
 <p>Sold by SKILLMERC (Pty) Ltd through Freemius, which takes the payment and emails your license key. Open Changekeep's Pro page from the "Get Pro" link on the watch list, paste the key and click Activate. Pro needs Changekeep 1.1.0 or later. <a href="https://skillmerc.com/changekeep/help/pro-license/">How to buy, turn on and move Pro</a>.</p>
 <p>If Pro ends, nothing is deleted: watches past the Free 10 are paused, newest first, and start again when Pro is back.</p>
 </div>
@@ -211,8 +207,8 @@ footer.foot a:hover{color:var(--text);text-decoration:underline}
 </main>
 
 <footer class="foot">
-<span class="made"><i aria-hidden="true"></i>Made by <a href="https://skillmerc.com/">SKILLMERC</a></span>
-<span><a href="https://addons.mozilla.org/firefox/addon/changekeep/">Firefox Add-ons</a> &middot; <a href="https://skillmerc.com/changekeep/">Full page</a> &middot; <a href="https://skillmerc.com/changekeep/help/">Help</a> &middot; <a href="https://skillmerc.com/privacy/changekeep/">Privacy</a> &middot; <a href="mailto:kyle@skillmerc.com">kyle@skillmerc.com</a></span>
+<span class="made"><i aria-hidden="true"></i><span>Made by <a href="https://skillmerc.com/">SKILLMERC</a></span></span>
+<span><a href="https://addons.mozilla.org/firefox/addon/changekeep/">Firefox Add-ons</a> &middot; <a href="https://skillmerc.com/changekeep/">Full page</a> &middot; <a href="https://skillmerc.com/changekeep/help/">Help</a> &middot; <a href="https://skillmerc.com/privacy/changekeep/">Privacy</a> &middot; <a href="https://skillmerc.com/support/">Refunds and support</a> &middot; <a href="mailto:kyle@skillmerc.com">kyle@skillmerc.com</a></span>
 </footer>
 </div>
 </body>
